@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Label Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,700&family=Permanent+Marker&family=Righteous&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday product mock-up: should read as a shipped streaming app
+   IDEA a streaming home screen whose posters carry a nutrition-style AI label
+   PICTURE the browse grid itself: hero banner plus poster rows, badges, label panel
+   COLOUR near-black #141414 ground, white ink, streaming red #e50914 accent, white label pills
+   TYPE Bebas Neue wordmark and title art + Inter for the interface
+   LAYOUT top bar with pill filters, hero ~45% of first screen, sideways rows; phone stacks the same */
+:root{color-scheme:dark;--bg:#141414;--ink:#fff;--dim:#b3b3b3;--line:#2f2f2f;--red:#e50914;--panel:#181818}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:clamp(12px,2.5vw,32px);padding:14px max(4vw,16px);background:linear-gradient(#141414 70%,rgba(20,20,20,.0))}
+.logo{font:400 clamp(30px,3.4vw,40px)/1 "Bebas Neue",Impact,sans-serif;color:var(--red);letter-spacing:.02em;text-decoration:none;flex:none}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:0;background:none;color:#e5e5e5;padding:9px 16px;border-radius:999px;font-weight:600;font-size:15px;min-height:40px}
+.tab:hover{color:#fff}
+.tab[aria-pressed=true]{background:#3a3a3a;color:#fff}
+.tab .k{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.right{display:flex;align-items:center;gap:16px;flex:none}
+.explain{border:1px solid #555;background:none;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600;min-height:38px}
+.explain:hover{border-color:#fff}
+.ava{min-height:40px;padding:6px 14px;border-radius:6px;background:linear-gradient(135deg,#2a9d8f,#1d6f66);display:grid;place-items:center;font-weight:800;font-size:16px;line-height:1.1;white-space:nowrap;border:0}
+.brand{display:flex;align-items:center;gap:12px;flex:none;line-height:1}
+.for{font-size:15px;font-weight:700;color:#fff;border-left:1px solid #555;padding-left:12px;white-space:nowrap}
+.sw{display:flex;align-items:center;gap:9px;background:none;border:0;padding:6px 0;font-size:14px;font-weight:600;min-height:40px}
+.sw .trk{width:40px;height:22px;border-radius:999px;background:#555;position:relative;transition:background .2s;flex:none}
+.sw .trk::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw[aria-checked=true] .trk{background:#46d369}
+.sw[aria-checked=true] .trk::after{transform:translateX(18px)}
+.menuwrap{position:relative}
+.menu{position:absolute;right:0;top:44px;width:300px;background:rgba(0,0,0,.95);border:1px solid #444;border-radius:4px;padding:14px;display:none;font-size:14px}
+.menu.on{display:block}
+.menu h4{margin:0 0 4px;font-size:15px}
+.menu p{margin:0 0 10px;color:var(--dim);font-size:13px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;border-radius:4px;cursor:pointer}
+.opt:hover{background:#222}
+.opt input{margin-top:3px;accent-color:#e50914;width:16px;height:16px;flex:none}
+.opt small{display:block;color:var(--dim)}
+.menu hr{border:0;border-top:1px solid #333;margin:10px 0}
+.menu a{color:#fff;font-weight:600;cursor:pointer;text-decoration:underline}
+@media(max-width:1000px){.explain{display:none}}
+@media(max-width:760px){.top{flex-wrap:wrap}.tabs{order:3;flex-basis:100%}.explain{display:none}.sw .lab{display:none}}
+</style>
+<header class="top">
+  <div class="brand"><a class="logo" href="#" aria-label="Demo home">DEMO</a></div>
+  <nav class="tabs" id="tabs" aria-label="Browse"></nav>
+  <div class="right">
+    <button class="sw" id="sw" role="switch" aria-checked="false"><span class="trk" aria-hidden="true"></span><span class="lab">Hide AI titles</span></button>
+    <button class="explain" id="explainBtn"><span>AI labels</span></button>
+    <div class="menuwrap"><button class="ava" id="ava" aria-haspopup="true" aria-expanded="false" aria-label="Profile and AI viewing preference">Bryan Wei</button>
+      <div class="menu" id="menu">
+        <h4>AI viewing preference</h4>
+        <p>Applies to this profile on every device.</p>
+        <label class="opt"><input type="radio" name="pref" value="show" checked><span>Show all titles with labels<small>Default. AI-labeled titles carry a badge.</small></span></label>
+        <label class="opt"><input type="radio" name="pref" value="hide"><span>Hide AI-labeled titles<small>Browse and recommendations skip titles with AI on screen or AI voice/likeness.</small></span></label>
+        <hr><label class="opt"><input type="checkbox" id="bdg"><span>Show AI badges on posters<small>Off by default. Every title’s details still show its full AI disclosure.</small></span></label>
+        <hr><a id="menuDefs">How we define AI use</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+.note{margin:0 max(4vw,16px);padding:10px 14px;border-radius:6px;background:#1f1f1f;border:1px solid var(--line);color:#ddd;font-size:14px;display:none}
+.note.on{display:block}
+.hero{position:relative;margin:8px max(4vw,16px) 0;border-radius:8px;overflow:hidden;min-height:clamp(300px,44vw,480px);display:flex;align-items:flex-end}
+.hero .art{position:absolute;inset:0}
+.hero .art svg{position:absolute;inset:0;width:100%;height:100%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.85) 0%,rgba(0,0,0,.45) 45%,rgba(0,0,0,0) 75%),linear-gradient(0deg,#141414 0%,rgba(20,20,20,0) 35%)}
+.hcopy{position:relative;z-index:2;padding:clamp(20px,4vw,48px);max-width:620px}
+.hcopy h1{font:400 clamp(52px,8vw,104px)/.9 "Bebas Neue",Impact,sans-serif;margin:0 0 10px;letter-spacing:.01em}
+.meta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;color:var(--dim);font-size:14px}
+.meta .m{border:1px solid #777;padding:0 6px;border-radius:3px;font-size:12px}
+.hcopy p{margin:12px 0 18px;font-size:16px;color:#e5e5e5}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.play,.more{border:0;border-radius:5px;padding:10px 22px;font-weight:700;font-size:16px;min-height:44px}
+.play{background:#fff;color:#000}
+.more{background:rgba(109,109,110,.75);color:#fff}
+.play:hover{background:#ddd}.more:hover{background:rgba(109,109,110,.5)}
+</style>
+<div class="note" id="note"></div>
+<section class="hero" id="hero"></section>
+
+<style>
+.rows{padding:18px 0 90px}
+.row{margin-top:26px}
+.row h2{font-size:clamp(18px,1.8vw,22px);font-weight:700;margin:0 max(4vw,16px) 10px}
+.strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:max(4vw,16px);padding:4px max(4vw,16px) 12px;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.card{flex:none;width:clamp(200px,19vw,290px);aspect-ratio:16/9;border-radius:5px;position:relative;overflow:hidden;scroll-snap-align:start;border:0;padding:0;text-align:left;transition:transform .2s}
+.card:hover{transform:scale(1.04);z-index:2}
+.card svg{position:absolute;inset:0;width:100%;height:100%}
+.card .ttl{position:absolute;left:12px;right:12px;bottom:12px;font-size:28px;line-height:.95;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.top10{position:absolute;top:0;right:8px;background:var(--red);color:#fff;font:800 10px/1 Inter,sans-serif;padding:5px 5px 6px;text-align:center;border-radius:0 0 3px 3px}
+.top10 b{display:block;font-size:15px;line-height:1}
+.badge{position:absolute;top:10px;left:10px;display:inline-flex;align-items:center;gap:5px;background:#fff;color:#111;font:700 11px/1 Inter,sans-serif;padding:5px 8px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.badge i{width:7px;height:7px;border-radius:50%;font-style:normal}
+.empty{margin:40px max(4vw,16px);color:var(--dim)}
+</style>
+<main class="rows" id="rows"></main>
+
+<style>
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:50;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:40px 16px}
+.scrim.on{display:flex}
+.modal{background:var(--panel);border-radius:8px;width:min(820px,100%);overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6);position:relative}
+.mart{position:relative;aspect-ratio:16/7}
+.mart svg{position:absolute;inset:0;width:100%;height:100%}
+.mart::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#181818 0%,rgba(24,24,24,0) 55%)}
+.mart .ttl{position:absolute;z-index:2;left:clamp(16px,4vw,40px);bottom:16px;font-size:clamp(36px,6vw,60px);line-height:.95}
+.x{position:absolute;top:12px;right:12px;z-index:3;width:40px;height:40px;border-radius:50%;border:0;background:#181818;font-size:20px}
+.mbody{padding:8px clamp(16px,4vw,40px) 32px}
+.mbody p{color:#e5e5e5;margin:12px 0}
+.label{margin-top:20px;border:2px solid #fff;border-radius:6px;padding:16px 18px;background:#101010}
+.label h3{margin:0;font:800 20px/1.2 Inter,sans-serif;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:6px solid #fff;padding-bottom:8px}
+.label h3 small{font-size:13px;font-weight:600;color:var(--dim);align-self:flex-end}
+.status{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #444;font-weight:700}
+.status i{width:12px;height:12px;border-radius:50%;flex:none}
+.use{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:4px 16px;padding:12px 0;border-bottom:1px solid #333;font-size:15px}
+.use .w{color:var(--dim);font-weight:600}
+.use .h{grid-column:2;color:#9fd3a6;font-size:14px}
+.cats{margin:14px 0 0;padding:0;list-style:none;font-size:14px;color:#ccc}
+.cats li{padding:6px 0;display:flex;gap:10px}
+.cats i{width:10px;height:10px;border-radius:50%;flex:none;margin-top:6px}
+.lbl-foot{margin-top:12px;font-size:13px;color:var(--dim)}
+.approach{border-left:4px solid var(--red);padding:6px 0 6px 22px;margin:22px 0}
+.approach h3{margin:0 0 14px;font-size:clamp(24px,3vw,30px);line-height:1.1}
+.approach p{margin:0 0 12px;font-size:clamp(17px,2vw,20px);line-height:1.45;color:#d6d6d6;max-width:40em}
+.approach p:last-child{margin:0}
+.approach b{color:#fff;font-weight:800}
+@media(max-width:520px){.use{grid-template-columns:1fr}.use .h{grid-column:1}}
+</style>
+<div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="modal" id="modal"></div></div>
+
+<style>
+.concept{position:fixed;right:12px;bottom:12px;z-index:30;background:rgba(0,0,0,.8);border:1px solid #444;border-radius:6px;padding:6px 10px;font-size:12px;color:#ccc}
+</style>
+<div class="concept">Concept demo for Netflix · Made by Bryan Wei for Team 6, with help from Claude · sample titles</div>
+
+<script>
+{
+const C={screen:'#ff5a4f',likeness:'#f2b8ff',bts:'#7fd1ff',none:'#4cc76a'};
+const LV={
+  screen:{short:'AI on screen',long:'Contains AI-generated footage'},
+  likeness:{short:'AI voice / likeness',long:'Contains an AI-recreated voice or likeness'},
+  bts:{short:'',long:'No AI on screen. AI used behind the scenes'},
+  none:{short:'',long:'No AI used in this title'}
+};
+const T=[
+ {id:'collapse',t:'Collapse Point',type:'Series',y:2026,g:'Thriller',r:'TV-MA',len:'1 Season',f:'"Bebas Neue"',c:['#3a1a0e','#d9480f'],mo:'city',top:1,
+  d:'When a tower falls in the heart of the city, a structural engineer races to prove it was no accident before the next one goes.',
+  ai:{lvl:'screen',uses:[{w:'Episode 1, final act',d:'The building collapse sequence was generated with AI video tools instead of traditional visual effects.',h:'A human VFX supervisor reviewed and approved every shot.'}]}},
+ {id:'founders',t:'Founders’ Gambit',type:'Series',y:2026,g:'Docuseries',r:'TV-14',len:'4 Episodes',f:'Cinzel',c:['#1b2433','#8a6d3b'],mo:'hills',
+  d:'The untold winter of 1777, when a handful of choices decided whether a new country would survive.',
+  ai:{lvl:'screen',uses:[{w:'Episodes 1 to 4',d:'About 15 minutes of crowd and battle scenes were enhanced with AI to recreate 18th-century armies.',h:'Historians checked uniforms, weapons and terrain.'}]}},
+ {id:'vault',t:'The Candy Vault',type:'Series',y:2026,g:'Reality competition',r:'TV-PG',len:'1 Season',f:'Righteous',c:['#4a0f3b','#f472b6'],mo:'dots',top:3,
+  d:'Twelve pairs enter a confectionery fortress. One walks out with a fortune. The voice guiding them is not who it seems.',
+  ai:{lvl:'likeness',uses:[{w:'Narration, all episodes',d:'The host’s voice is an AI recreation of a late actor, built from archival recordings.',h:'Approved by the actor’s estate.'}]}},
+ {id:'swing',t:'Second Swing',type:'Movie',y:2026,g:'Comedy',r:'PG-13',len:'1h 54m',f:'"Permanent Marker"',c:['#0f3b2e','#84cc16'],mo:'sun',
+  d:'A washed-up golfer gets one last shot at the tour, with his teenage caddie and a very bad knee.',
+  ai:{lvl:'likeness',uses:[{w:'Opening scene',d:'AI de-aging makes the lead actor look 30 years younger in a flashback.',h:'The actor consented under the SAG-AFTRA agreement.'}]}},
+ {id:'harbor',t:'Neon Harbor',type:'Series',y:2025,g:'Sci-fi',r:'TV-MA',len:'2 Seasons',f:'"Bebas Neue"',c:['#0b1d3a','#06b6d4'],mo:'city',top:6,
+  d:'In a flooded port city, a smuggler finds a machine that remembers things nobody else does.',
+  ai:{lvl:'bts',uses:[{w:'Pre-production',d:'AI tools produced early concept art for sets and costumes.',h:'Final designs were made by the art department. Nothing AI-generated appears on screen.'}]}},
+ {id:'salt',t:'Salt & Iron',type:'Movie',y:2025,g:'Drama',r:'R',len:'2h 08m',f:'"Playfair Display"',c:['#1f2937','#9ca3af'],mo:'waves',top:2,d:'Two brothers inherit a failing shipyard and a secret their father kept for forty years.'},
+ {id:'orchard',t:'The Quiet Orchard',type:'Series',y:2026,g:'Drama',r:'TV-14',len:'1 Season',f:'"Playfair Display"',c:['#2d1f0f','#ca8a04'],mo:'hills',top:4,d:'A family returns to the apple farm they sold, and finds the new owners are hiding something.'},
+ {id:'lisbon',t:'Last Train to Lisbon',type:'Movie',y:2025,g:'Romance',r:'PG-13',len:'1h 47m',f:'"Playfair Display"',c:['#3b0d1a','#fb7185'],mo:'sun',d:'Two strangers miss the same train and spend one night crossing a city they both used to call home.'},
+ {id:'paper',t:'Paper Moons',type:'Series',y:2026,g:'Animation',r:'TV-Y7',len:'1 Season',f:'Righteous',c:['#1e1b4b','#a78bfa'],mo:'moon',d:'A girl who folds paper animals wakes up to find they have walked off her desk.'},
+ {id:'ice',t:'Under the Ice',type:'Movie',y:2026,g:'Documentary',r:'TV-PG',len:'1h 32m',f:'Inter',c:['#082f49','#7dd3fc'],mo:'waves',d:'Divers spend a winter beneath Antarctic sea ice, filming a world that has never been seen.'},
+ {id:'ledger',t:'Midnight Ledger',type:'Series',y:2025,g:'Crime',r:'TV-MA',len:'3 Seasons',f:'"Bebas Neue"',c:['#111827','#e50914'],mo:'lines',top:5,d:'A forensic accountant follows the money into a family she should never have audited.'},
+ {id:'kitchen',t:'Kitchen Wars: Tokyo',type:'Series',y:2026,g:'Reality',r:'TV-PG',len:'1 Season',f:'"Permanent Marker"',c:['#431407','#f97316'],mo:'dots',d:'Ten home cooks. One tiny kitchen. A judge who has never given a perfect score.'},
+ {id:'ghost',t:'Ghost Signal',type:'Movie',y:2025,g:'Horror',r:'R',len:'1h 39m',f:'"Bebas Neue"',c:['#0a0a0a','#22c55e'],mo:'lines',d:'A late-night radio host starts taking calls from listeners who died years ago.'},
+ {id:'pine',t:'Summer at Pine Lake',type:'Series',y:2026,g:'Comedy',r:'TV-14',len:'1 Season',f:'Righteous',c:['#064e3b','#fde047'],mo:'sun',d:'The counselors are worse behaved than the campers at the last summer camp in Minnesota.'},
+ {id:'canyon',t:'Red Canyon',type:'Movie',y:2024,g:'Western',r:'R',len:'2h 01m',f:'Cinzel',c:['#450a0a','#ea580c'],mo:'hills',d:'A retired marshal rides out one more time to bring home the daughter he left behind.'},
+ {id:'velvet',t:'Velvet Static',type:'Movie',y:2025,g:'Music documentary',r:'TV-MA',len:'1h 41m',f:'Righteous',c:['#2e1065','#e879f9'],mo:'lines',d:'The rise and breakup of the band that taught a generation to love feedback.'}
+];
+const ROWS=[
+ ['Trending Now',['collapse','salt','vault','ledger','harbor','lisbon','orchard','ghost']],
+ ['New Releases',['founders','swing','paper','pine','canyon','kitchen','ice']],
+ ['Real Stories',['founders','ice','velvet','kitchen','vault']],
+ ['Because You Watched Collapse Point',['ghost','ledger','harbor','salt','swing','canyon']]
+];
+const TABS=[['all','Home'],['series','Series'],['movies','Movies'],['new','Latest']];
+const by=Object.fromEntries(T.map(x=>[x.id,x]));
+const lvl=x=>x.ai?x.ai.lvl:'none';
+const flagged=x=>x.ai&&x.ai.lvl!=='bts';
+const FIL={all:()=>true,movies:x=>x.type==='Movie',series:x=>x.type==='Series',new:x=>x.y>=2026};
+let tab='all',hide=false,badges=false;
+try{hide=localStorage.getItem('aiPref')==='hide';badges=localStorage.getItem('aiBadges')==='on'}catch(e){}
+
+const seed=s=>{let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))%2147483647;return()=>(h=h*16807%2147483647)/2147483647};
+function art(x){
+  const [a,b]=x.c,r=seed(x.id);let m='';
+  if(x.mo==='city'){for(let i=0;i<14;i++){const w=8+r()*10,h=25+r()*45,X=i*12+r()*4-6;m+=`<rect x="${X}" y="${90-h}" width="${w}" height="${h}" fill="#000" opacity="${.35+r()*.4}"/>`;for(let k=0;k<4;k++)m+=`<rect x="${X+2+r()*(w-4)}" y="${90-h+4+r()*(h-8)}" width="1.6" height="1.6" fill="${b}" opacity=".8"/>`}}
+  if(x.mo==='hills'){for(let i=0;i<3;i++){const y=50+i*12;m+=`<path d="M0 ${y} Q40 ${y-18-r()*10} 80 ${y-4} T160 ${y-8} V90 H0Z" fill="#000" opacity="${.25+i*.18}"/>`}}
+  if(x.mo==='waves'){for(let i=0;i<6;i++){const y=40+i*9;m+=`<path d="M0 ${y} Q20 ${y-5} 40 ${y} T80 ${y} T120 ${y} T160 ${y}" stroke="${b}" stroke-width="1.2" fill="none" opacity="${.25+i*.1}"/>`}}
+  if(x.mo==='sun'){m+=`<circle cx="118" cy="40" r="26" fill="${b}" opacity=".85"/><circle cx="118" cy="40" r="36" fill="${b}" opacity=".15"/><rect y="62" width="160" height="28" fill="#000" opacity=".35"/>`}
+  if(x.mo==='moon'){m+=`<circle cx="120" cy="32" r="20" fill="#fff" opacity=".9"/><circle cx="128" cy="27" r="18" fill="${a}"/>`;for(let i=0;i<30;i++)m+=`<circle cx="${r()*160}" cy="${r()*60}" r="${r()*.8+.2}" fill="#fff" opacity=".7"/>`}
+  if(x.mo==='dots'){for(let i=0;i<40;i++)m+=`<circle cx="${r()*160}" cy="${r()*90}" r="${2+r()*7}" fill="${i%3?b:'#fff'}" opacity="${.15+r()*.35}"/>`}
+  if(x.mo==='lines'){for(let i=0;i<18;i++){const X=r()*160;m+=`<rect x="${X}" y="0" width="${.6+r()*2.4}" height="90" fill="${b}" opacity="${.1+r()*.35}"/>`}}
+  return `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g${x.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="160" height="90" fill="url(#g${x.id})"/>${m}</svg>`;
+}
+const badge=x=>flagged(x)&&badges?`<span class="badge"><i style="background:${C[x.ai.lvl]};box-shadow:0 0 0 1px #0003"></i>${LV[x.ai.lvl].short}</span>`:'';
+const card=x=>`<button class="card" data-id="${x.id}" aria-label="${x.t}${flagged(x)?', '+LV[x.ai.lvl].short:''}">${art(x)}${x.top?`<span class="top10">TOP<b>10</b></span>`:''}${badge(x)}<span class="ttl" style="font-family:${x.f},sans-serif">${x.t}</span></button>`;
+
+function renderTabs(){
+  document.getElementById('tabs').innerHTML=TABS.map(([k,l])=>`<button class="tab" data-tab="${k}" aria-pressed="${k===tab}">${l}</button>`).join('');
+  document.getElementById('sw').setAttribute('aria-checked',hide);
+  for(const r of document.querySelectorAll('input[name=pref]'))r.checked=(r.value==='hide')===hide;
+  document.getElementById('bdg').checked=badges;
+}
+function renderHero(){
+  const pick=hide?by.salt:by.collapse;
+  document.getElementById('hero').innerHTML=`<div class="art">${art(pick)}</div><div class="hcopy">${pick.top?`<div class="meta" style="margin-bottom:8px"><span class="top10" style="position:static;display:inline-block">TOP<b>10</b></span><span style="color:#fff;font-weight:700">#${pick.top} in Today</span></div>`:''}<h1>${pick.t}</h1><div class="meta"><span>${pick.y}</span><span class="m">${pick.r}</span><span>${pick.len}</span><span>${pick.g}</span>${flagged(pick)&&badges?`<span class="badge" style="position:static">${badge(pick).replace(/^<span class="badge">|<\/span>$/g,'')}</span>`:''}</div><p>${pick.d}</p><div class="btns"><button class="play">▶ Play</button><button class="more" data-id="${pick.id}">ⓘ More info</button></div></div>`;
+}
+function renderRows(){
+  const f=x=>FIL[tab](x)&&!(hide&&flagged(x));
+  const html=ROWS.map(([h,ids])=>{const xs=ids.map(i=>by[i]).filter(f);return xs.length?`<section class="row"><h2>${h}</h2><div class="strip">${xs.map(card).join('')}</div></section>`:''}).join('');
+  document.getElementById('rows').innerHTML=html||'<p class="empty">No titles match this filter.</p>';
+  const n=document.getElementById('note');
+  const cnt=T.filter(flagged).length;
+  const msg=hide?`AI-labeled titles are hidden for this profile (${cnt} titles). Titles that used AI only behind the scenes still appear, with details in their labels.`:'';
+  n.textContent=msg;n.classList.toggle('on',!!msg);
+}
+function render(){renderTabs();renderHero();renderRows()}
+
+const defs=`<ul class="cats">
+ <li><i style="background:${C.screen}"></i><span><b>AI on screen:</b> footage, imagery or effects generated or substantially altered by AI that appear in the final title. Labeled, with an optional poster badge.</span></li>
+ <li><i style="background:${C.likeness}"></i><span><b>AI voice / likeness:</b> a real person’s voice, face or performance recreated, de-aged or synthesized by AI. Labeled, with an optional poster badge and consent noted.</span></li>
+ <li><i style="background:${C.bts}"></i><span><b>Behind the scenes:</b> AI used only for planning, concept art or scheduling. Nothing AI-made appears on screen. No badge, disclosed in details.</span></li>
+ <li><i style="background:${C.none}"></i><span><b>No AI:</b> no generative AI used in making the title.</span></li>
+</ul>`;
+const sc=document.getElementById('scrim'),md=document.getElementById('modal');
+let last=null;
+function open(html){last=document.activeElement;md.innerHTML=html;sc.classList.add('on');document.body.style.overflow='hidden';md.querySelector('.x').focus()}
+function close(){sc.classList.remove('on');document.body.style.overflow='';last&&last.focus()}
+function openTitle(id){
+  const x=by[id],L=lvl(x);
+  const uses=x.ai?x.ai.uses.map(u=>`<div class="use"><span class="w">${u.w}</span><span>${u.d}</span><span class="h">✓ ${u.h}</span></div>`).join(''):`<div class="use"><span class="w">Production</span><span>The studio confirmed no generative AI tools were used in writing, filming or post-production.</span></div>`;
+  open(`<button class="x" aria-label="Close">✕</button><div class="mart">${art(x)}<span class="ttl" style="font-family:${x.f},sans-serif" id="mtitle">${x.t}</span></div><div class="mbody"><div class="meta"><span>${x.y}</span><span class="m">${x.r}</span><span>${x.len}</span><span>${x.type} · ${x.g}</span></div><p>${x.d}</p>
+  <div class="label"><h3>AI Disclosure <small>Verified by the platform</small></h3><div class="status"><i style="background:${C[L]}"></i>${LV[L].long}</div>${uses}
+  <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600;font-size:14px">How we define AI use</summary>${defs}</details>
+  <p class="lbl-foot">Partners disclose AI use before release. Labels are reviewed by our standards team.</p></div></div>`);
+}
+function openDefs(){
+  open(`<button class="x" aria-label="Close">✕</button><div class="mbody" style="padding-top:28px"><h2 id="mtitle" style="font-size:28px;line-height:1.1;margin:0 0 8px">How AI labels work</h2><p style="color:#fff;font-weight:600">This is Team 6’s proposal for how Netflix could label AI use across its catalog.</p>
+  <div class="approach">
+   <h3>Our approach to AI</h3>
+   <p><b>Every story is created by people.</b></p>
+   <p>When we use AI, we use it <b>responsibly</b>: as a tool that helps creators bring their vision to life, <b>never a replacement</b> for the writers, actors and artists behind it.</p>
+   <p>AI is here to <b>enhance human storytelling</b>, not take its place.</p>
+   <p>And <b>you decide what you watch.</b> Every title shows whether and how AI was used, and you can <b>hide AI-labeled titles</b> anytime.</p>
+  </div>
+  <p>Every title’s details show its AI disclosure. Viewers who want more can turn on <b>AI badges on posters</b> in their profile menu, or use “Hide AI titles” in the top bar to skip AI-labeled titles.</p><div class="label"><h3>Label categories</h3>${defs}</div></div>`);
+}
+const menu=document.getElementById('menu'),ava=document.getElementById('ava');
+const setHide=v=>{hide=v;try{localStorage.setItem('aiPref',v?'hide':'show')}catch(e){}render()};
+document.getElementById('menu').addEventListener('change',e=>{if(e.target.name==='pref')setHide(e.target.value==='hide');if(e.target.id==='bdg'){badges=e.target.checked;try{localStorage.setItem('aiBadges',badges?'on':'off')}catch(err){}render()}});
+document.addEventListener('click',e=>{
+  if(e.target.closest('#sw')){setHide(!hide);return}
+  if(e.target.closest('#ava')){const o=!menu.classList.contains('on');menu.classList.toggle('on',o);ava.setAttribute('aria-expanded',o);return}
+  if(e.target.closest('#menuDefs')){menu.classList.remove('on');openDefs();return}
+  if(!e.target.closest('#menu'))menu.classList.remove('on');
+  const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;render();return}
+  const c=e.target.closest('[data-id]');if(c){openTitle(c.dataset.id);return}
+  if(e.target.closest('#explainBtn')){openDefs();return}
+  if(e.target.closest('.x')||e.target===sc)close();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sc.classList.contains('on'))close()});
+render();
+}
+</script>
+</body>
+</html>
