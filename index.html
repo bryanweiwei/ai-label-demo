@@ -234,8 +234,7 @@ function renderRows(){
   const html=ROWS.map(([h,ids])=>{const xs=ids.map(i=>by[i]).filter(f);return xs.length?`<section class="row"><h2>${h}</h2><div class="strip">${xs.map(card).join('')}</div></section>`:''}).join('');
   document.getElementById('rows').innerHTML=html||'<p class="empty">No titles match this filter.</p>';
   const n=document.getElementById('note');
-  const cnt=T.filter(flagged).length;
-  const msg=hide?`AI-labeled titles are hidden for this profile (${cnt} titles). Titles that used AI only behind the scenes still appear, with details in their labels.`:'';
+  const msg=hide?`AI-labeled titles are hidden for this profile. Titles that used AI only behind the scenes still appear, with details in their labels.`:'';
   n.textContent=msg;n.classList.toggle('on',!!msg);
 }
 function render(){renderTabs();renderHero();renderRows()}
